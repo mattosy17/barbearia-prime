@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BarberWeb - Identidade Visual e Fotografia para Negócios de Sucesso</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display+SC:wght@700&family=Lora:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        /* --- FONTES E CORES BASE --- */
+        .font-heading { font-family: 'Playfair Display SC', serif; }
+        .font-body { font-family: 'Lora', serif; }
+
+        .gradient-text {
+            background: linear-gradient(90deg, #FFD700, #daa520);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        /* --- BARRA DE PROGRESSO DE SCROLL --- */
+        #progress-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #FFD700, #daa520);
+            width: 0%;
+            z-index: 100;
+            transition: width 0.1s ease-out;
+        }
+        
+        /* --- ANIMAÇÕES DE ENTRADA (SCROLL) --- */
+        @keyframes slideInUp { from { opacity: 0; transform: translateY(50px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes slideInLeft { from { opacity: 0; transform: translateX(-50px); } to { opacity: 1; transform: translateX(0); } }
+        @keyframes slideInRight { from { opacity: 0; transform: translateX(50px); } to { opacity: 1; transform: translateX(0); } }
+        @keyframes zoomIn { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
+
+        .animate-on-scroll { opacity: 0; transition: opacity 0.8s ease-out, transform 0.8s ease-out; }
+        .animate-on-scroll.visible { opacity: 1; transform: none; }
+
+        /* --- EFEITO BOUNCE SETA HERO --- */
+        @keyframes bounce-down {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-20px); }
+            60% { transform: translateY(-10px); }
+        }
+        .bounce-arrow {
+            animation: bounce-down 2s infinite;
+        }
+
+        /* --- SCROLLBAR CUSTOMIZADO --- */
+        html::-webkit-scrollbar { width: 8px; }
+        html::-webkit-scrollbar-track { background: #111827; }
+        html::-webkit-scrollbar-thumb { background-color: #daa520; border-radius: 20px; }
+        #modal-mockup-screen::-webkit-scrollbar { width: 4px; }
+        #modal-mockup-screen::-webkit-scrollbar-track { background: transparent; }
+        #modal-mockup-screen::-webkit-scrollbar-thumb { background-color: #daa520; border-radius: 20px; border: 3px solid transparent; }
+
+        /* --- SEPARADOR DE ONDA --- */
+        .wave-separator { background-color: transparent; position: relative; height: 100px; overflow: hidden; }
+        .wave-separator svg { position: absolute; bottom: 0; left: 0; width: 100%; height: auto; }
+
+        /* --- HEADER DINÂMICO --- */
+        #header.scrolled {
+            background-color: hsla(0, 0%, 100%, 0.95);
+        }
+        .dark #header.scrolled {
+            background-color: rgba(17, 24, 39, 0.95);
+        }
+        
+        /* --- NOVOS EFEITOS DE HOVER --- */
+        /* Efeito de sublinhado na navegação */
+        nav a { position: relative; }
+        nav a::after {
+            content: '';
+            position: absolute;
+            width: 100%;
+            transform: scaleX(0);
+            height: 2px;
+            bottom: -4px;
+            left: 0;
+            background: linear-gradient(90deg, #FFD700, #daa520);
+            transform-origin: bottom right;
+            transition: transform 0.25s ease-out;
+        }
+        nav a:hover::after {
+            transform: scaleX(1);
+            transform-origin: bottom left;
+        }
+
+        /* Efeito de brilho nos cards */
+        .card-shine {
+            position: relative;
+            overflow: hidden;
+        }
+        .card-shine::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 50%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transform: skewX(-25deg);
+            transition: left 0.7s ease-in-out;
+        }
+        .card-shine:hover::before {
+            left: 150%;
+        }
+
+        /* --- ANIMAÇÃO ÍCONE TEMA --- */
+        #theme-toggle i {
+             transition: transform 0.3s ease-in-out;
+        }
+        #theme-toggle:hover i {
+            transform: scale(1.1) rotate(15deg);
+        }
+
+    </style>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        heading: ['Playfair Display SC', 'serif'],
+                        sans: ['Lora', 'serif'],
+                    },
+                    colors: {
+                        'brandGold': {
+                            'DEFAULT': '#daa520', /* GoldenRod */
+                            'dark': '#b8860b'   /* DarkGoldenRod */
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="font-sans bg-gray-50 text-gray-700 dark:bg-gray-950 dark:text-gray-300 transition-colors duration-300">
+
+    <div id="progress-bar"></div>
+
+    <!-- Header/Navigation -->
+    <header id="header" class="bg-white/80 dark:bg-gray-950/80 backdrop-blur-md shadow-lg sticky top-0 z-50 transition-colors duration-300">
+        <div class="container mx-auto px-4 flex justify-between items-center py-4">
+            <a href="#" class="flex items-center">
+                <i class="fas fa-gem text-4xl text-brandGold"></i>
+            </a>
+            
+            <div class="flex items-center gap-8">
+                <nav class="hidden md:flex space-x-8">
+                    <a href="#intro" class="text-gray-600 dark:text-gray-300 hover:text-brandGold dark:hover:text-brandGold font-medium transition-colors">O que fazemos</a>
+                    <a href="#servicos" class="text-gray-600 dark:text-gray-300 hover:text-brandGold dark:hover:text-brandGold font-medium transition-colors">Sites</a>
+                    <a href="#fotografia" class="text-gray-600 dark:text-gray-300 hover:text-brandGold dark:hover:text-brandGold font-medium transition-colors">Fotografia</a>
+                    <a href="#portfolio" class="text-gray-600 dark:text-gray-300 hover:text-brandGold dark:hover:text-brandGold font-medium transition-colors">Portfólio</a>
+                </nav>
+                
+                <button id="theme-toggle" class="text-gray-600 dark:text-gray-300 hover:text-brandGold dark:hover:text-brandGold transition-colors">
+                    <i id="theme-toggle-dark-icon" class="fas fa-moon text-xl"></i>
+                    <i id="theme-toggle-light-icon" class="fas fa-sun text-xl hidden"></i>
+                </button>
+
+                <a href="#contato" class="hidden md:block bg-brandGold hover:bg-brandGold-dark text-white font-bold py-2 px-6 rounded-full transition duration-300 transform hover:scale-105">
+                    Fale Conosco
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <!-- Seção Hero -->
+        <section class="relative min-h-screen flex flex-col items-center justify-center text-center text-white bg-gray-950 overflow-hidden">
+            <!-- CANVAS PARA PARTÍCULAS -->
+            <canvas id="particle-canvas" class="absolute inset-0 w-full h-full z-0"></canvas>
+            
+            <div class="absolute inset-0 bg-black/60"></div>
+            <div class="absolute inset-0 w-full h-full bg-[radial-gradient(ellipse_80%_80%_at_50%_-20%,rgba(218,165,32,0.4),rgba(255,255,255,0))]"></div>
+            
+            <div data-animation="zoomIn" class="relative z-10 p-4 animate-on-scroll">
+                <h1 class="text-4xl md:text-7xl font-heading mb-6 leading-tight">Forjando a <span class="gradient-text">Identidade de Prestígio</span><br>do Seu Negócio</h1>
+                <p class="text-lg md:text-xl text-gray-200 max-w-3xl mx-auto">Plataformas únicas, do design à fotografia, que refletem seu estilo.</p>
+            </div>
+            <a href="#intro" class="absolute bottom-10 z-10 bounce-arrow">
+                <i class="fas fa-arrow-down text-4xl text-white/70 hover:text-white transition-colors"></i>
+            </a>
+        </section>
+
+        <!-- Wave Separator -->
+        <div class="wave-separator bg-gray-950 dark:bg-gray-950 -mt-1">
+            <svg class="fill-current text-gray-100 dark:text-gray-900" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 320"><path fill-opacity="1" d="M0,192L80,170.7C160,149,320,107,480,112C640,117,800,171,960,197.3C1120,224,1280,224,1360,224L1440,224L1440,320L1360,320C1280,320,1120,320,960,320C800,320,640,320,480,320C320,320,160,320,80,320L0,320Z"></path></svg>
+        </div>
+
+
+        <!-- Seção de Descrição -->
+        <section id="intro" class="py-24 bg-gray-100 dark:bg-gray-900 overflow-hidden">
+            <div class="container mx-auto px-4">
+                <div class="text-center max-w-4xl mx-auto">
+                     <div data-animation="slideInUp" class="animate-on-scroll">
+                        <h2 class="text-3xl md:text-4xl font-heading text-gray-800 dark:text-gray-100 mb-4">Unindo Arte e Tecnologia<br>para <span class="gradient-text">Contar Sua História</span></h2>
+                        <p class="text-lg text-gray-600 dark:text-gray-400">
+                            Nós unimos tecnologia de ponta e arte da fotografia para criar uma presença digital autêntica que valoriza sua marca e atrai clientes.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="mt-20 grid grid-cols-1 md:grid-cols-3 items-center gap-y-12 md:gap-x-8">
+                    <!-- Pilar 1: Tecnologia -->
+                    <div data-animation="slideInLeft" class="text-center animate-on-scroll">
+                        <div class="mx-auto w-24 h-24 rounded-full bg-white dark:bg-gray-800/50 shadow-lg flex items-center justify-center mb-4 border border-gray-200 dark:border-gray-700">
+                            <i class="fas fa-desktop text-4xl text-brandGold"></i>
+                        </div>
+                        <h3 class="text-2xl font-bold text-gray-800 dark:text-gray-100 mb-2">Criação de Sites</h3>
+                        <p class="text-gray-600 dark:text-gray-400">Desenvolvemos plataformas rápidas, seguras e com design impecável, que funcionam perfeitamente em qualquer dispositivo.</p>
+                    </div>
+
+                    <!-- Pilar 2: A União (+) -->
+                    <div data-animation="zoomIn" class="hidden md:flex justify-center animate-on-scroll" style="--delay: 200ms;">
+                         <i class="fas fa-plus text-5xl text-gray-300 dark:text-gray-700"></i>
+                    </div>
+
+                    <!-- Pilar 3: Arte -->
+                     <div data-animation="slideInRight" class="text-center animate-on-scroll" style="--delay: 400ms;">
+                        <div class="mx-auto w-24 h-24 rounded-full bg-white dark:bg-gray-800/50 shadow-lg flex items-center justify-center mb-4 border border-gray-200 dark:border-gray-700">
+                            <i class="fas fa-camera-retro text-4xl text-brandGold"></i>
+                        </div>
+                        <h3 class="text-2xl font-bold text-gray-800 dark:text-gray-100 mb-2">Fotografia de Impacto</h3>
+                        <p class="text-gray-600 dark:text-gray-400">Capturamos imagens profissionais do seu espaço, equipe e serviços, que transmitem credibilidade e atraem o cliente certo.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Seção de Serviços de Site -->
+        <section id="servicos" class="py-24 bg-white dark:bg-gray-950">
+            <div class="container mx-auto px-4">
+                <div data-animation="slideInUp" class="text-center mb-16 animate-on-scroll">
+                    <h2 class="text-4xl md:text-5xl font-heading text-gray-800 dark:text-gray-100 mb-4">Soluções em <span class="gradient-text">Web Design</span></h2>
+                    <p class="text-lg text-gray-600 dark:text-gray-400 max-w-2xl mx-auto">
+                        Oferecemos pacotes completos que unem design e funcionalidade. Escolha o ideal para o seu momento e eleve o nível do seu negócio.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-y-12 gap-x-8">
+
+                    <!-- Card Serviço 1: Site com Agendamento -->
+                    <div data-animation="zoomIn" class="group flex flex-col items-center animate-on-scroll transition-transform duration-300 ease-in-out hover:-translate-y-2">
+                        <div class="card-shine relative mx-auto bg-gray-900 dark:bg-gray-800 rounded-[2rem] h-[24rem] w-[12rem] border-[8px] border-gray-800 dark:border-gray-700 shadow-xl">
+                            <div class="w-full h-full bg-slate-900 dark:bg-gray-950 rounded-[1.5rem] overflow-hidden p-2"><div class="w-full h-full bg-slate-800 dark:bg-slate-900 rounded-[1rem] p-2 flex flex-col gap-2 transition-colors duration-300 group-hover:bg-slate-700/50 dark:group-hover:bg-slate-800/60"><div class="w-2/3 h-3 bg-slate-700/80 rounded-full"></div><div class="w-1/3 h-2 bg-slate-700/60 rounded-full mb-2"></div><div class="grid grid-cols-3 gap-1.5 flex-grow"><div class="bg-slate-700/50 rounded-md"></div><div class="bg-slate-700/50 rounded-md"></div><div class="bg-slate-700/50 rounded-md"></div><div class="bg-slate-700/50 rounded-md"></div><div class="bg-brandGold/70 border border-brandGold rounded-md transition-all duration-300 group-hover:scale-110 group-hover:bg-brandGold"></div><div class="bg-slate-700/50 rounded-md"></div><div class="bg-slate-700/50 rounded-md"></div><div class="bg-slate-700/50 rounded-md"></div><div class="bg-slate-700/50 rounded-md"></div></div><div class="w-full h-6 bg-slate-700/80 rounded-full mt-2"></div></div></div>
+                        </div>
+                        <div class="text-center mt-4 max-w-xs px-2">
+                             <h3 class="text-xl font-bold text-gray-800 dark:text-gray-100 mb-2">Site com Agendamento</h3>
+                             <p class="text-gray-600 dark:text-gray-400 mb-4 text-sm">A solução completa para automatizar sua agenda e otimizar seu negócio.</p>
+                             <button class="open-modal-button w-full bg-brandGold/20 dark:bg-brandGold/20 border border-brandGold text-brandGold font-bold py-2 px-4 rounded-full transition duration-300 hover:bg-brandGold hover:text-white dark:hover:text-black" data-service="agendamento">Ver Detalhes</button>
+                        </div>
+                    </div>
+
+                    <!-- Card Serviço 2: Portfólio Digital -->
+                    <div data-animation="zoomIn" style="--delay: 200ms" class="group flex flex-col items-center animate-on-scroll transition-transform duration-300 ease-in-out hover:-translate-y-2">
+                         <div class="card-shine relative mx-auto bg-gray-900 dark:bg-gray-800 rounded-[2rem] h-[24rem] w-[12rem] border-[8px] border-gray-800 dark:border-gray-700 shadow-xl">
+                            <div class="w-full h-full bg-slate-900 dark:bg-gray-950 rounded-[1.5rem] overflow-hidden p-2"><div class="w-full h-full bg-slate-800 dark:bg-slate-900 rounded-[1rem] p-2 flex flex-col gap-2 transition-colors duration-300 group-hover:bg-slate-700/50 dark:group-hover:bg-slate-800/60"><div class="grid grid-cols-2 gap-2 flex-grow"><div class="bg-slate-700/50 rounded-lg"></div><div class="bg-slate-700/50 rounded-lg"></div><div class="bg-slate-700/50 rounded-lg relative"><i class="fas fa-camera text-3xl text-white/50 opacity-0 group-hover:opacity-100 transition-opacity duration-300 absolute inset-0 flex items-center justify-center"></i></div><div class="bg-slate-700/50 rounded-lg"></div><div class="bg-slate-700/50 rounded-lg"></div><div class="bg-slate-700/50 rounded-lg"></div></div><div class="w-full h-6 bg-slate-700/80 rounded-full mt-2"></div></div></div>
+                        </div>
+                         <div class="text-center mt-4 max-w-xs px-2">
+                             <h3 class="text-xl font-bold text-gray-800 dark:text-gray-100 mb-2">Portfólio Digital</h3>
+                             <p class="text-gray-600 dark:text-gray-400 mb-4 text-sm">Mostre a qualidade do seu trabalho com uma galeria de fotos profissional.</p>
+                             <button class="open-modal-button w-full bg-brandGold/20 dark:bg-brandGold/20 border border-brandGold text-brandGold font-bold py-2 px-4 rounded-full transition duration-300 hover:bg-brandGold hover:text-white dark:hover:text-black" data-service="portfolio">Ver Detalhes</button>
+                        </div>
+                    </div>
+                    
+                    <!-- Card Serviço 3: Página de Apresentação (Landing Page) -->
+                    <div data-animation="zoomIn" style="--delay: 400ms" class="group flex flex-col items-center animate-on-scroll transition-transform duration-300 ease-in-out hover:-translate-y-2">
+                         <div class="card-shine relative mx-auto bg-gray-900 dark:bg-gray-800 rounded-[2rem] h-[24rem] w-[12rem] border-[8px] border-gray-800 dark:border-gray-700 shadow-xl">
+                            <div class="w-full h-full bg-slate-900 dark:bg-gray-950 rounded-[1.5rem] overflow-hidden p-2"><div class="w-full h-full bg-slate-800 dark:bg-slate-900 rounded-[1rem] p-2 flex flex-col gap-2 transition-colors duration-300 group-hover:bg-slate-700/50 dark:group-hover:bg-slate-800/60"><div class="w-full h-1/4 bg-slate-700/50 rounded-lg mb-2"></div><div class="mx-auto w-12 h-12 bg-slate-700/70 rounded-full transition-all duration-300 group-hover:bg-brandGold/70 group-hover:shadow-lg group-hover:shadow-brandGold/30"></div><div class="w-2/3 h-3 bg-slate-700/80 rounded-full mx-auto mt-2"></div><div class="w-full h-2 bg-slate-700/60 rounded-full mt-4"></div><div class="w-full h-2 bg-slate-700/60 rounded-full mt-1"></div><div class="flex-grow"></div><div class="w-full h-6 bg-slate-700/80 rounded-full mt-2"></div></div></div>
+                        </div>
+                         <div class="text-center mt-4 max-w-xs px-2">
+                             <h3 class="text-xl font-bold text-gray-800 dark:text-gray-100 mb-2">Página de Apresentação</h3>
+                             <p class="text-gray-600 dark:text-gray-400 mb-4 text-sm">Sua vitrine digital para apresentar seu negócio, serviços e história.</p>
+                             <button class="open-modal-button w-full bg-brandGold/20 dark:bg-brandGold/20 border border-brandGold text-brandGold font-bold py-2 px-4 rounded-full transition duration-300 hover:bg-brandGold hover:text-white dark:hover:text-black" data-service="apresentacao">Ver Detalhes</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Wave Separator -->
+        <div class="wave-separator bg-white dark:bg-gray-950 -mt-1">
+             <svg class="fill-current text-gray-100 dark:text-gray-900" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 320"><path fill-opacity="1" d="M0,96L80,117.3C160,139,320,181,480,181.3C640,181,800,139,960,128C1120,117,1280,139,1360,149.3L1440,160L1440,0L1360,0C1280,0,1120,0,960,0C800,0,640,0,480,0C320,0,160,0,80,0L0,0Z"></path></svg>
+        </div>
+
+        <!-- SEÇÃO DE FOTOGRAFIA (AJUSTADA) -->
+        <section id="fotografia" class="py-24 bg-gray-100 dark:bg-gray-900">
+            <div class="container mx-auto px-4">
+                <div class="grid lg:grid-cols-2 gap-16 items-center">
+                    
+                    <!-- Coluna da Esquerda: Trabalhos do Fotógrafo -->
+                    <div data-animation="slideInLeft" class="animate-on-scroll">
+                        <h3 class="text-3xl font-heading text-gray-800 dark:text-gray-100 mb-8 text-center lg:text-left">Trabalhos do <span class="gradient-text">Fotógrafo</span></h3>
+                        <!-- APENAS UMA IMAGEM EM DESTAQUE -->
+                        <div>
+                           <img src="img/crock.jpg" alt="Interior de barbearia moderna" class="rounded-lg w-full shadow-lg transform transition duration-300 hover:scale-105">
+                        </div>
+                    </div>
+
+                    <!-- Coluna da Direita: Perfil e Ícones Informativos -->
+                    <div data-animation="slideInRight" class="animate-on-scroll">
+                        <h2 class="text-4xl font-heading text-gray-800 dark:text-gray-100 mb-2">Além dos Sites, um Olhar Único.</h2>
+                        <p class="text-lg text-gray-600 dark:text-gray-400 mb-8">
+                            Oferecemos também serviços de fotografia profissional para garantir que a imagem do seu negócio seja tão impecável quanto o seu site.
+                        </p>
+                        
+                        <div class="relative p-6 rounded-lg bg-white dark:bg-gray-950 border border-gray-200 dark:border-gray-800">
+                            <!-- Foto e Selos Informativos -->
+                            <div class="flex flex-col sm:flex-row gap-6">
+                                <img src="img/crock.jpg" alt="Fotógrafo profissional" class="w-full sm:w-1/3 h-auto object-cover rounded-lg shadow-md">
+                                
+                                <!-- Selos / Ícones -->
+                                <div class="flex flex-col justify-center space-y-4">
+                                    <div class="flex items-center gap-3"><div class="flex-shrink-0 w-10 h-10 rounded-full bg-brandGold/10 flex items-center justify-center"><i class="fas fa-store text-xl text-brandGold"></i></div><p class="text-gray-700 dark:text-gray-300">Fotografia de Ambientes</p></div>
+                                    <div class="flex items-center gap-3"><div class="flex-shrink-0 w-10 h-10 rounded-full bg-brandGold/10 flex items-center justify-center"><i class="fas fa-user-tie text-xl text-brandGold"></i></div><p class="text-gray-700 dark:text-gray-300">Retratos Profissionais</p></div>
+                                    <div class="flex items-center gap-3"><div class="flex-shrink-0 w-10 h-10 rounded-full bg-brandGold/10 flex items-center justify-center"><i class="fas fa-box-open text-xl text-brandGold"></i></div><p class="text-gray-700 dark:text-gray-300">Fotos de Produto</p></div>
+                                </div>
+                            </div>
+                            <!-- Linha divisória e Botão para portfólio -->
+                            <div class="w-full border-t border-gray-200 dark:border-gray-700 my-6"></div>
+                            <a href="#portfolio" class="w-full text-center block bg-brandGold hover:bg-brandGold-dark text-white font-bold py-3 px-6 rounded-full transition duration-300 transform hover:scale-105">
+                                Ver Portfólio Completo
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- SEÇÃO: PALETAS DE CORES -->
+        <section id="paletas" class="py-24 bg-white dark:bg-gray-950">
+            <div class="container mx-auto px-4">
+                <div data-animation="slideInUp" class="text-center mb-16 animate-on-scroll">
+                    <h2 class="text-4xl md:text-5xl font-heading text-gray-800 dark:text-gray-100 mb-4">Sua Marca, <span class="gradient-text">Suas Cores</span></h2>
+                    <p class="text-lg text-gray-600 dark:text-gray-400 max-w-3xl mx-auto">Oferecemos paletas de cores customizáveis para que seu site tenha a cara da sua barbearia. Escolha um ponto de partida e nós adaptamos para você.</p>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <!-- Paleta 1: Clássico -->
+                    <div data-animation="zoomIn" class="animate-on-scroll">
+                        <h3 class="text-xl font-bold text-gray-800 dark:text-gray-100 mb-4 text-center">Clássico</h3>
+                        <div class="flex justify-center h-20 rounded-lg overflow-hidden shadow-lg transition-transform duration-300 hover:scale-105">
+                            <div class="w-1/4" style="background-color: #2c3e50;"></div>
+                            <div class="w-1/4" style="background-color: #8c7b69;"></div>
+                            <div class="w-1/4" style="background-color: #c8a97e;"></div>
+                            <div class="w-1/4" style="background-color: #f0f0f0;"></div>
+                        </div>
+                    </div>
+                    <!-- Paleta 2: Urbano -->
+                     <div data-animation="zoomIn" class="animate-on-scroll" style="--delay: 200ms;">
+                        <h3 class="text-xl font-bold text-gray-800 dark:text-gray-100 mb-4 text-center">Urbano</h3>
+                        <div class="flex justify-center h-20 rounded-lg overflow-hidden shadow-lg transition-transform duration-300 hover:scale-105">
+                            <div class="w-1/4" style="background-color: #1a1a1a;"></div>
+                            <div class="w-1/4" style="background-color: #ffc107;"></div>
+                            <div class="w-1/4" style="background-color: #3498db;"></div>
+                            <div class="w-1/4" style="background-color: #e0e0e0;"></div>
+                        </div>
+                    </div>
+                     <!-- Paleta 3: Premium -->
+                     <div data-animation="zoomIn" class="animate-on-scroll" style="--delay: 400ms;">
+                        <h3 class="text-xl font-bold text-gray-800 dark:text-gray-100 mb-4 text-center">Premium</h3>
+                        <div class="flex justify-center h-20 rounded-lg overflow-hidden shadow-lg transition-transform duration-300 hover:scale-105">
+                            <div class="w-1/4" style="background-color: #000000;"></div>
+                            <div class="w-1/4" style="background-color: #daa520;"></div>
+                            <div class="w-1/4" style="background-color: #6c757d;"></div>
+                            <div class="w-1/4" style="background-color: #ffffff;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Portfólio / TRABALHOS -->
+        <section id="portfolio" class="py-24 bg-gray-100 dark:bg-gray-900">
+            <div class="container mx-auto px-4">
+                <div data-animation="slideInUp" class="text-center mb-16 animate-on-scroll"><h2 class="text-4xl md:text-5xl font-heading text-gray-800 dark:text-gray-100 mb-4">Nossos <span class="gradient-text">Trabalhos em Ação</span></h2><p class="text-lg text-gray-600 dark:text-gray-400 max-w-2xl mx-auto">Veja na prática como transformamos negócios em marcas de sucesso online.</p></div>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <div data-animation="zoomIn" class="card-shine rounded-xl overflow-hidden bg-white dark:bg-gray-950/50 border border-gray-200 dark:border-gray-800 animate-on-scroll transition-shadow duration-300 hover:shadow-2xl"><img src="https://images.unsplash.com/photo-1585747860715-2ba37e788b70?auto=format&fit=crop&w=800&q=80" alt="Exemplo de site para Barbearia Vintage" class="w-full h-64 object-cover"><div class="p-6"><h3 class="text-xl font-bold text-gray-800 dark:text-gray-100 mb-2">Barbearia Vintage</h3><p class="text-gray-600 dark:text-gray-400">Site com design retrô e agendamento online.</p></div></div>
+                    <div data-animation="zoomIn" style="--delay: 200ms" class="card-shine rounded-xl overflow-hidden bg-white dark:bg-gray-950/50 border border-gray-200 dark:border-gray-800 animate-on-scroll transition-shadow duration-300 hover:shadow-2xl"><img src="https://images.unsplash.com/photo-1621605815971-fbc98d665033?auto=format&fit=crop&w=800&q=80" alt="Exemplo de site para Barbearia Premium" class="w-full h-64 object-cover"><div class="p-6"><h3 class="text-xl font-bold text-gray-800 dark:text-gray-100 mb-2">Corte Urbano</h3><p class="text-gray-600 dark:text-gray-400">Identidade visual forte com tons de preto e dourado.</p></div></div>
+                    <div data-animation="zoomIn" style="--delay: 400ms" class="card-shine rounded-xl overflow-hidden bg-white dark:bg-gray-950/50 border border-gray-200 dark:border-gray-800 animate-on-scroll transition-shadow duration-300 hover:shadow-2xl"><img src="https://images.unsplash.com/photo-1557862921-37829c790f19?auto=format&fit=crop&w=800&q=80" alt="Fotografia profissional de executivo" class="w-full h-64 object-cover"><div class="p-6"><h3 class="text-xl font-bold text-gray-800 dark:text-gray-100 mb-2">Retratos Corporativos</h3><p class="text-gray-600 dark:text-gray-400">Ensaio fotográfico para equipe de consultoria.</p></div></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SEÇÃO: DEPOIMENTOS -->
+        <section id="testimonials" class="py-24 bg-white dark:bg-gray-950">
+            <div class="container mx-auto px-4">
+                <div data-animation="slideInUp" class="text-center mb-16 animate-on-scroll">
+                    <h2 class="text-4xl md:text-5xl font-heading text-gray-800 dark:text-gray-100 mb-4">O que <span class="gradient-text">Nossos Clientes</span> Dizem</h2>
+                </div>
+                <div data-animation="zoomIn" class="max-w-3xl mx-auto bg-gray-50 dark:bg-gray-900/50 rounded-xl shadow-lg p-8 animate-on-scroll border border-gray-200 dark:border-gray-800">
+                    <div class="flex flex-col items-center text-center">
+                        <img class="w-24 h-24 rounded-full mb-4 object-cover border-4 border-brandGold" src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=200&q=80" alt="Avatar do cliente">
+                        <blockquote class="text-lg text-gray-600 dark:text-gray-400 italic mb-4">
+                            "O trabalho da equipe transformou a nossa presença online. O novo site não só ficou lindo, como também dobrou nossos agendamentos no primeiro mês. Incrível!"
+                        </blockquote>
+                        <cite class="font-bold text-gray-800 dark:text-gray-100">João Silva</cite>
+                        <p class="text-sm text-gray-500">Dono da Barbearia Navalha de Ouro</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Contato -->
+        <section id="contato" class="py-24 bg-gray-100 dark:bg-gray-900">
+            <div class="container mx-auto px-4">
+                <div class="max-w-3xl mx-auto text-center"><div data-animation="slideInUp" class="mb-12 animate-on-scroll"><h2 class="text-4xl md:text-5xl font-heading text-gray-800 dark:text-gray-100 mb-4">Vamos <span class="gradient-text">Conversar</span>?</h2><p class="text-lg text-gray-600 dark:text-gray-400">Preencha o formulário e vamos juntos elevar o nível da sua barbearia.</p></div><form data-animation="zoomIn" class="animate-on-scroll"><div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6"><input type="text" placeholder="Seu nome" class="w-full px-4 py-3 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-brandGold text-gray-800 dark:text-gray-100 transition-colors"><input type="email" placeholder="Seu e-mail" class="w-full px-4 py-3 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-brandGold text-gray-800 dark:text-gray-100 transition-colors"></div><textarea placeholder="Sua mensagem" rows="5" class="w-full px-4 py-3 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-brandGold text-gray-800 dark:text-gray-100 mb-6 transition-colors"></textarea><button type="submit" class="w-full bg-brandGold hover:bg-brandGold-dark text-white font-bold py-4 px-6 rounded-full transition duration-300 transform hover:scale-105">Enviar Mensagem</button></form></div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-50 dark:bg-black py-12 border-t border-gray-200 dark:border-gray-800">
+        <div class="container mx-auto px-4 text-center"><div class="flex items-center justify-center mb-4"><i class="fas fa-gem text-3xl text-brandGold mr-2"></i></div><p class="text-gray-600 dark:text-gray-400">Identidade visual e tecnologia para negócios de sucesso.</p><div class="mt-8 text-gray-500 dark:text-gray-500 text-sm">© 2025 BarberWeb. Todos os direitos reservados.</div></div>
+    </footer>
+
+    <!-- MODAL DE SERVIÇOS -->
+    <div id="service-modal" class="fixed inset-0 z-[60] flex items-center justify-center p-4 hidden">
+        <div id="modal-overlay" class="fixed inset-0 bg-black/80 backdrop-blur-sm opacity-0 transition-opacity duration-300"></div>
+        <div id="modal-container" class="modal-container bg-white dark:bg-gray-950 w-full max-w-4xl mx-auto rounded-xl shadow-2xl z-10 border border-gray-200 dark:border-gray-800 opacity-0 transform scale-95 transition-all duration-300 overflow-hidden">
+            <div class="relative p-6 md:p-8">
+                <button id="modal-close-btn" class="absolute top-4 right-6 text-gray-500 dark:text-gray-400 hover:text-black dark:hover:text-white transition-colors text-4xl leading-none z-20">&times;</button>
+                <div class="flex flex-col md:flex-row gap-8">
+                    <!-- Coluna de Descrição -->
+                    <div class="md:w-1/2 flex flex-col">
+                        <h3 id="modal-title" class="text-3xl font-heading gradient-text mb-4"></h3>
+                        <div id="modal-description" class="text-gray-600 dark:text-gray-400 space-y-3"></div>
+                    </div>
+                    <!-- Coluna do Mockup do Celular -->
+                    <div class="md:w-1/2 flex items-center justify-center">
+                        <div class="relative mx-auto bg-gray-900 dark:bg-gray-800 rounded-[2.5rem] h-[34rem] w-[17rem] border-[10px] border-gray-800 dark:border-gray-700 shadow-xl">
+                           <div class="w-full h-full bg-slate-900 dark:bg-gray-950 rounded-[2rem] overflow-hidden p-2">
+                                <div id="modal-mockup-screen" class="w-full h-full bg-slate-800 dark:bg-slate-900 rounded-[1.5rem] p-3 overflow-y-auto">
+                                    <!-- Conteúdo do mockup injetado via JS -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', () => {
+
+        // --- BARRA DE PROGRESSO E HEADER DINÂMICO ---
+        const progressBar = document.getElementById('progress-bar');
+        const header = document.getElementById('header');
+        const handleScroll = () => {
+            // Barra de Progresso
+            const { scrollTop, scrollHeight } = document.documentElement;
+            const scrollPercent = (scrollTop / (scrollHeight - window.innerHeight)) * 100 + '%';
+            progressBar.style.width = scrollPercent;
+
+            // Header dinâmico
+            if (window.scrollY > 50) {
+                header.classList.add('scrolled');
+            } else {
+                header.classList.remove('scrolled');
+            }
+        };
+        document.addEventListener('scroll', handleScroll);
+
+        // --- ANIMAÇÃO DE PARTÍCULAS NO HERO ---
+        const canvas = document.getElementById('particle-canvas');
+        if (canvas) {
+            const ctx = canvas.getContext('2d');
+            let particles = [];
+            
+            const resizeCanvas = () => {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            };
+
+            class Particle {
+                constructor() {
+                    this.x = Math.random() * canvas.width;
+                    this.y = Math.random() * canvas.height;
+                    this.size = Math.random() * 2 + 1;
+                    this.speedY = Math.random() * 1.5 + 0.5;
+                    this.color = `rgba(218, 165, 32, ${Math.random() * 0.7})`;
+                }
+                update() {
+                    this.y -= this.speedY;
+                    if (this.y < 0) {
+                        this.y = canvas.height + 10;
+                        this.x = Math.random() * canvas.width;
+                    }
+                }
+                draw() {
+                    ctx.fillStyle = this.color;
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+            
+            const initParticles = () => {
+                particles = [];
+                let numberOfParticles = (canvas.width * canvas.height) / 9000;
+                for (let i = 0; i < numberOfParticles; i++) {
+                    particles.push(new Particle());
+                }
+            }
+
+            const animateParticles = () => {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                particles.forEach(particle => {
+                    particle.update();
+                    particle.draw();
+                });
+                requestAnimationFrame(animateParticles);
+            }
+            
+            resizeCanvas();
+            initParticles();
+            animateParticles();
+            window.addEventListener('resize', () => {
+                resizeCanvas();
+                initParticles();
+            });
+        }
+
+
+        // --- DARK/LIGHT MODE ---
+        const themeToggleBtn = document.getElementById('theme-toggle');
+        const themeToggleDarkIcon = document.getElementById('theme-toggle-dark-icon');
+        const themeToggleLightIcon = document.getElementById('theme-toggle-light-icon');
+
+        if (localStorage.getItem('theme') === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+            themeToggleLightIcon.classList.remove('hidden');
+            themeToggleDarkIcon.classList.add('hidden');
+        } else {
+            document.documentElement.classList.remove('dark');
+            themeToggleLightIcon.classList.add('hidden');
+            themeToggleDarkIcon.classList.remove('hidden');
+        }
+
+        themeToggleBtn.addEventListener('click', () => {
+            document.documentElement.classList.toggle('dark');
+            const isDark = document.documentElement.classList.contains('dark');
+            localStorage.setItem('theme', isDark ? 'dark' : 'light');
+            themeToggleDarkIcon.classList.toggle('hidden', isDark);
+            themeToggleLightIcon.classList.toggle('hidden', !isDark);
+        });
+
+        // --- ANIMAÇÃO NO SCROLL (INTERSECTION OBSERVER) ---
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const delay = getComputedStyle(entry.target).getPropertyValue('--delay');
+                    const animation = entry.target.dataset.animation || 'slideInUp';
+                    
+                    // Aplicar animação
+                    entry.target.style.animationName = animation;
+                    
+                    // Aplicar delay
+                    entry.target.style.transitionDelay = delay || '0ms';
+                    entry.target.style.animationDelay = delay || '0ms';
+
+                    // Adicionar classe para tornar visível
+                    entry.target.classList.add('visible');
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.1 });
+        document.querySelectorAll('.animate-on-scroll').forEach(el => observer.observe(el));
+        
+        // --- LÓGICA DO MODAL (sem alterações) ---
+        const serviceModal = document.getElementById('service-modal');
+        const modalOverlay = document.getElementById('modal-overlay');
+        const modalContainer = document.getElementById('modal-container');
+        const modalCloseBtn = document.getElementById('modal-close-btn');
+        const modalTitle = document.getElementById('modal-title');
+        const modalDescription = document.getElementById('modal-description');
+        const modalMockupScreen = document.getElementById('modal-mockup-screen');
+
+        const modalData = {
+            apresentacao: {
+                title: "Página de Apresentação",
+                description: `<p><strong>Ideal para:</strong> Barbearias que buscam uma presença online forte e direta, funcionando como um cartão de visitas digital impecável.</p><p>O objetivo é apresentar sua marca, contar sua história e fornecer as informações essenciais que um cliente precisa para escolher seu estabelecimento.</p><h4 class="font-bold text-gray-800 dark:text-gray-200 pt-2">Funcionalidades em destaque:</h4><ul class="list-disc list-inside space-y-1"><li>Banner de impacto com sua logo.</li><li>Seção "Sobre nós" para contar sua história.</li><li>Lista de Serviços.</li><li>Galeria de Fotos e Contato.</li></ul>`,
+                mockupContent: `<div class="space-y-4"><div class="h-40 bg-slate-700/50 rounded-lg transition-transform duration-300 hover:scale-105"></div><div class="w-2/3 h-4 bg-slate-700/80 rounded-full mx-auto"></div><div class="w-full h-3 bg-slate-700/60 rounded-full transition-transform duration-300 hover:scale-105"></div><div class="w-full h-3 bg-slate-700/60 rounded-full transition-transform duration-300 hover:scale-105"></div><div class="w-5/6 h-3 bg-slate-700/60 rounded-full transition-transform duration-300 hover:scale-105"></div><div class="w-1/2 h-4 bg-slate-700/80 rounded-full mt-6"></div><div class="h-16 bg-slate-700/50 rounded-lg transition-transform duration-300 hover:scale-105"></div><div class="h-16 bg-slate-700/50 rounded-lg transition-transform duration-300 hover:scale-105"></div><div class="w-1/2 h-4 bg-slate-700/80 rounded-full mt-6"></div><div class="grid grid-cols-2 gap-2"><div class="h-16 bg-slate-700/50 rounded-lg transition-transform duration-300 hover:scale-105"></div><div class="h-16 bg-slate-700/50 rounded-lg transition-transform duration-300 hover:scale-105"></div><div class="h-16 bg-slate-700/50 rounded-lg transition-transform duration-300 hover:scale-105"></div><div class="h-16 bg-slate-700/50 rounded-lg transition-transform duration-300 hover:scale-105"></div></div><div class="h-20 bg-slate-700/50 rounded-lg mt-6 transition-transform duration-300 hover:scale-105"></div><div class="h-8 bg-brandGold rounded-full mt-4 transition-transform duration-300 hover:scale-105"></div></div>`
+            },
+            agendamento: {
+                title: "Site com Agendamento",
+                description: `<p><strong>Ideal para:</strong> Barbearias com alto fluxo de clientes que desejam otimizar a gestão de horários e oferecer conveniência máxima.</p><p>Esta é a solução completa que automatiza sua agenda, permitindo que clientes marquem serviços 24/7, escolhendo profissional e horário, enquanto você foca no que faz de melhor.</p><h4 class="font-bold text-gray-800 dark:text-gray-200 pt-2">Funcionalidades em destaque:</h4> <ul class="list-disc list-inside space-y-1"><li>Tudo da Página de Apresentação.</li><li>Sistema de agendamento 24/7.</li><li>Escolha de serviço e profissional.</li><li>Confirmações automáticas.</li></ul>`,
+                mockupContent: `<div class="space-y-6"><div><div class="w-2/3 h-4 bg-slate-700/80 rounded-full mb-4"></div><div class="grid grid-cols-3 gap-2">${Array(9).fill(0).map((_, i) => `<div class="h-12 ${i === 4 ? 'bg-brandGold' : 'bg-slate-700/50'} rounded-lg transition-transform duration-300 hover:scale-105"></div>`).join('')}</div></div><div><div class="w-1/2 h-4 bg-slate-700/80 rounded-full mb-4"></div><div class="flex items-center gap-2 p-2 rounded-lg bg-slate-700/50 transition-transform duration-300 hover:scale-105"><div class="w-10 h-10 rounded-full bg-slate-700"></div><div class="w-2/3 h-3 bg-slate-700/80 rounded-full"></div></div><div class="flex items-center gap-2 p-2 mt-2 rounded-lg bg-brandGold/20 border border-brandGold transition-transform duration-300 hover:scale-105"><div class="w-10 h-10 rounded-full bg-slate-700"></div><div class="w-2/3 h-3 bg-slate-700/80 rounded-full"></div></div></div><div><div class="w-1/2 h-4 bg-slate-700/80 rounded-full mb-4"></div><div class="h-12 bg-slate-700/50 rounded-lg transition-transform duration-300 hover:scale-105"></div><div class="h-12 bg-slate-700/50 rounded-lg mt-2 transition-transform duration-300 hover:scale-105"></div></div><div class="h-8 bg-brandGold rounded-full mt-4 transition-transform duration-300 hover:scale-105"></div></div>`
+            },
+            portfolio: {
+                title: "Portfólio Digital",
+                description: `<p><strong>Ideal para:</strong> Barbearias que se orgulham da sua arte e querem usar a qualidade visual dos seus cortes e estilos como principal ferramenta de marketing.</p><p>Um site focado em galeria de imagens de alta qualidade para provar seu talento e atrair clientes que buscam por um trabalho de excelência. É a prova visual de que você é a escolha certa.</p><h4 class="font-bold text-gray-800 dark:text-gray-200 pt-2">Funcionalidades em destaque:</h4><ul class="list-disc list-inside space-y-1"><li>Foco total em galerias de imagem.</li><li>Design minimalista que valoriza as fotos.</li><li>Seção sobre a equipe e depoimentos.</li><li>Otimizado para carregamento rápido.</li></ul>`,
+                mockupContent: `<div class="space-y-6"><div><div class="w-2/3 h-4 bg-slate-700/80 rounded-full mb-4"></div><div class="grid grid-cols-2 gap-2"><div class="h-32 bg-slate-700/50 rounded-lg transition-transform duration-300 hover:scale-105"></div><div class="h-24 bg-slate-700/50 rounded-lg transition-transform duration-300 hover:scale-105"></div><div class="h-24 bg-slate-700/50 rounded-lg transition-transform duration-300 hover:scale-105"></div><div class="h-32 bg-slate-700/50 rounded-lg transition-transform duration-300 hover:scale-105"></div><div class="h-32 bg-slate-700/50 rounded-lg transition-transform duration-300 hover:scale-105 col-span-2"></div></div></div><div><div class="w-1/2 h-4 bg-slate-700/80 rounded-full mb-4"></div><div class="p-3 bg-slate-700/50 rounded-lg transition-transform duration-300 hover:scale-105"><div class="w-full h-2 bg-slate-700/60 rounded-full"></div><div class="w-full h-2 bg-slate-700/60 rounded-full mt-1.5"></div><div class="w-1/2 h-2 bg-slate-700/60 rounded-full mt-1.5"></div><div class="w-1/3 h-3 bg-slate-700/80 rounded-full mt-3 ml-auto"></div></div></div><div><div class="w-1/2 h-4 bg-slate-700/80 rounded-full mb-4"></div><div class="flex items-center gap-4"><div class="flex-1 text-center"><div class="w-16 h-16 rounded-full bg-slate-700/60 mx-auto transition-transform duration-300 hover:scale-105"></div><div class="w-full h-2 bg-slate-700/80 rounded-full mt-2"></div></div><div class="flex-1 text-center"><div class="w-16 h-16 rounded-full bg-slate-700/60 mx-auto transition-transform duration-300 hover:scale-105"></div><div class="w-full h-2 bg-slate-700/80 rounded-full mt-2"></div></div></div></div></div>`
+            }
+        };
+
+        const openModal = (service) => {
+            if (modalData[service]) {
+                modalTitle.textContent = modalData[service].title;
+                modalDescription.innerHTML = modalData[service].description;
+                modalMockupScreen.innerHTML = modalData[service].mockupContent;
+                modalMockupScreen.scrollTop = 0;
+
+                serviceModal.classList.remove('hidden');
+                void serviceModal.offsetWidth;
+                modalOverlay.classList.add('opacity-100');
+                modalContainer.classList.add('opacity-100', 'scale-100');
+                modalContainer.classList.remove('scale-95');
+            }
+        };
+
+        const closeModal = () => {
+            modalOverlay.classList.remove('opacity-100');
+            modalContainer.classList.remove('opacity-100', 'scale-100');
+            modalContainer.classList.add('scale-95');
+            setTimeout(() => serviceModal.classList.add('hidden'), 300);
+        };
+
+        document.querySelectorAll('.open-modal-button').forEach(button => {
+            button.addEventListener('click', () => {
+                openModal(button.dataset.service);
+            });
+        });
+
+        modalCloseBtn.addEventListener('click', closeModal);
+        modalOverlay.addEventListener('click', closeModal);
+    });
+    </script>
+</body>
+</html>

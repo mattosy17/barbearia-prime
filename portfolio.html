@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portfólio | BarberWeb</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display+SC:wght@700&family=Lora:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        .font-heading { font-family: 'Playfair Display SC', serif; }
+        .font-body { font-family: 'Lora', serif; }
+        
+        body { background-color: #0f172a; background-image: radial-gradient(circle at top, #1e293b, #0f172a 50%); }
+
+        @keyframes animated-gradient { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+        .animated-gradient-text { background: linear-gradient(90deg, #d2b48c, #c0996c, #d2b48c); background-size: 200% 200%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: animated-gradient 5s ease infinite; }
+        
+        @keyframes slideInUp { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-on-scroll { opacity: 0; }
+        .animate-on-scroll.is-visible { animation: slideInUp 0.7s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards; }
+        
+        .portfolio-card { transition: transform 0.4s ease, box-shadow 0.4s ease; position: relative; overflow: hidden; border: 1px solid #334155; cursor: pointer; }
+        .portfolio-card:before { content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0; border-radius: 0.75rem; border: 2px solid transparent; background: linear-gradient(135deg, #d2b48c, #c0996c) border-box; -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0); -webkit-mask-composite: destination-out; mask-composite: exclude; opacity: 0; transition: opacity 0.4s ease; }
+        .portfolio-card:hover { transform: translateY(-8px); box-shadow: 0 10px 30px rgba(192, 153, 108, 0.15); }
+        .portfolio-card:hover:before { opacity: 1; }
+        .portfolio-card img { transition: transform 0.4s ease; }
+        .portfolio-card:hover img { transform: scale(1.05); }
+        
+        @keyframes pop-in { 0% { opacity: 0; transform: scale(0.5); } 70% { opacity: 1; transform: scale(1.1); } 100% { transform: scale(1); } }
+        .option-card.selected .check-icon, .template-card.selected .check-icon { animation: pop-in 0.3s ease-out forwards; }
+        
+        @keyframes gentle-pulse { 0%, 100% { transform: scale(1) rotate(12deg); box-shadow: 0 2px 4px rgba(0,0,0,0.2); } 50% { transform: scale(1.08) rotate(12deg); box-shadow: 0 4px 15px rgba(210, 180, 140, 0.4); } }
+        .badge-pulse { animation: gentle-pulse 2.5s infinite cubic-bezier(0.4, 0, 0.6, 1); }
+
+        .modal-overlay { transition: opacity 0.3s ease-in-out; }
+        .modal-container { transition: opacity 0.3s ease-in-out, transform 0.3s ease-in-out; }
+        .modal-steps-wrapper { transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1); }
+
+        .option-card, .template-card, .plan-card { transition: all 0.3s ease; }
+        .option-card.selected, .template-card.selected, .plan-card.selected { border-color: #c0996c; background-color: #1e293b; transform: translateY(-2px); }
+        
+        .btn-press:active { transform: scale(0.97); transition: transform 0.1s ease; }
+    </style>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { heading: ['Playfair Display SC', 'serif'], sans: ['Lora', 'serif'], },
+                    colors: { 'brandBrown': { 'DEFAULT': '#c0996c', 'dark': '#a17b54' } },
+                    aspectRatio: { '9/16': '9 / 16', }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="font-sans bg-slate-900 text-slate-300">
+
+    <!-- Header -->
+    <header id="header" class="bg-slate-900/80 backdrop-blur-sm shadow-lg sticky top-0 z-50 transition-all duration-300">
+        <div class="container mx-auto px-4 flex justify-between items-center transition-all duration-300 py-4" id="header-container">
+            <a href="index.html" class="flex items-center group">
+                <i class="fas fa-cut text-3xl text-brandBrown mr-2 transition-transform duration-300 group-hover:rotate-[-15deg]"></i>
+                <span class="text-2xl font-heading text-slate-100">Barber<span class="animated-gradient-text">Web</span></span>
+            </a>
+            <button class="open-builder-modal-button btn-press hidden md:block bg-brandBrown hover:bg-brandBrown-dark text-white font-bold py-2 px-6 rounded-full transition-all duration-300 transform hover:scale-105 hover:shadow-lg hover:shadow-brandBrown/20">Pedir Orçamento</button>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="py-24">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-16 animate-on-scroll"><h1 class="text-4xl md:text-6xl font-heading text-slate-100 mb-4">Nosso <span class="animated-gradient-text">Portfólio</span></h1><p class="text-lg text-slate-400 max-w-2xl mx-auto">Veja na prática o poder de um site profissional. Cada projeto é pensado para refletir a identidade única de cada barbearia.</p></div>
+            
+            <div id="portfolio-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
+                <!-- Projeto 1 -->
+                <div class="portfolio-card rounded-xl bg-slate-800 animate-on-scroll" data-title="Barbearia Vintage" data-img-src="https://images.unsplash.com/photo-1585747860715-2ba37e788b70?ixlib=rb-4.0.3&auto=format&fit=crop&w=1280&q=80" data-description="Um projeto que resgata a essência clássica das barbearias de época, combinando um visual retrô com a funcionalidade moderna de um sistema de agendamento online completo e integrado." data-features="Agendamento Online,Design Responsivo,Galeria de Fotos" data-link="#"><img src="https://images.unsplash.com/photo-1585747860715-2ba37e788b70?ixlib=rb-4.0.3&auto=format&fit=crop&w=1280&q=80" alt="Barbearia Vintage" class="w-full h-64 object-cover"><div class="p-6"><h3 class="text-xl font-bold text-slate-100 mb-2">Barbearia Vintage</h3><p class="text-slate-400">Design retrô com sistema de agendamento integrado.</p></div></div>
+                <!-- Projeto 2 -->
+                <div class="portfolio-card rounded-xl bg-slate-800 animate-on-scroll" style="animation-delay: 0.15s;" data-title="Navalha de Ouro" data-img-src="https://images.unsplash.com/photo-1599351431404-4334aed53f5e?ixlib=rb-4.0.3&auto=format&fit=crop&w=1280&q=80" data-description="Com foco na agilidade e conversão, este site adota uma abordagem minimalista para levar o cliente ao agendamento da forma mais rápida possível, sem abrir mão de um design elegante e moderno." data-features="Foco em Agendamento Rápido,Layout Minimalista,Otimização para SEO Local" data-link="#"><img src="https://images.unsplash.com/photo-1599351431404-4334aed53f5e?ixlib=rb-4.0.3&auto=format&fit=crop&w=1280&q=80" alt="Barbearia Moderna" class="w-full h-64 object-cover"><div class="p-6"><h3 class="text-xl font-bold text-slate-100 mb-2">Navalha de Ouro</h3><p class="text-slate-400">Foco em design minimalista e agendamento rápido.</p></div></div>
+                <!-- Projeto 3 -->
+                <div class="portfolio-card rounded-xl bg-slate-800 animate-on-scroll" style="animation-delay: 0.3s;" data-title="Corte Urbano" data-img-src="https://images.unsplash.com/photo-1621605815971-fbc98d665033?ixlib=rb-4.0.3&auto=format&fit=crop&w=1280&q=80" data-description="Este projeto foi desenvolvido para uma barbearia com uma identidade visual forte e marcante. A paleta de cores em preto e dourado transmite uma sensação de luxo e exclusividade, atraindo um público premium." data-features="Identidade Visual Premium,Animações Customizadas,Integração com Instagram" data-link="#"><img src="https://images.unsplash.com/photo-1621605815971-fbc98d665033?ixlib=rb-4.0.3&auto=format&fit=crop&w=1280&q=80" alt="Barbearia Premium" class="w-full h-64 object-cover"><div class="p-6"><h3 class="text-xl font-bold text-slate-100 mb-2">Corte Urbano</h3><p class="text-slate-400">Identidade visual forte com tons de preto e dourado.</p></div></div>
+                
+                <!-- Projetos Escondidos -->
+                <div class="portfolio-card rounded-xl bg-slate-800 hidden" data-title="Barba & Cia" data-img-src="https://images.unsplash.com/photo-1622288432454-20b1442115f5?ixlib=rb-4.0.3&auto=format&fit=crop&w=1280&q=80" data-description="Um site completo que funciona como o hub digital da barbearia, apresentando todos os serviços, tabela de preços, perfil dos barbeiros e um portfólio de trabalhos." data-features="Tabela de Preços Dinâmica,Página de Serviços Detalhada,Perfil de Barbeiros" data-link="#"><img src="https://images.unsplash.com/photo-1622288432454-20b1442115f5?ixlib=rb-4.0.3&auto=format&fit=crop&w=1280&q=80" alt="Barba & Cia" class="w-full h-64 object-cover"><div class="p-6"><h3 class="text-xl font-bold text-slate-100 mb-2">Barba & Cia</h3><p class="text-slate-400">Solução completa com serviços e preços.</p></div></div>
+                <div class="portfolio-card rounded-xl bg-slate-800 hidden" data-title="O Lenhador Moderno" data-img-src="https://images.unsplash.com/photo-1598507638914-04b3583c889f?ixlib=rb-4.0.3&auto=format&fit=crop&w=1280&q=80" data-description="Com um design robusto e masculino, este site foca na experiência do usuário e na construção de uma marca forte, utilizando vídeos e imagens de alta qualidade para imergir o cliente no universo da barbearia." data-features="Background com Vídeo,Design Robusto,Blog Integrado" data-link="#"><img src="https://images.unsplash.com/photo-1598507638914-04b3583c889f?ixlib=rb-4.0.3&auto=format&fit=crop&w=1280&q=80" alt="O Lenhador Moderno" class="w-full h-64 object-cover"><div class="p-6"><h3 class="text-xl font-bold text-slate-100 mb-2">O Lenhador Moderno</h3><p class="text-slate-400">Foco em branding e storytelling visual.</p></div></div>
+                <div class="portfolio-card rounded-xl bg-slate-800 hidden" data-title="Studio Navalha" data-img-src="https://images.unsplash.com/photo-1632349943548-655d3733948e?ixlib=rb-4.0.3&auto=format&fit=crop&w=1280&q=80" data-description="Um site de página única (One-Page) que apresenta todas as informações de forma concisa e direta, ideal para barbearias que buscam uma presença online rápida, eficiente e otimizada para conversão." data-features="Site de Página Única,Navegação Fluida,Formulário de Contato Direto" data-link="#"><img src="https://images.unsplash.com/photo-1632349943548-655d3733948e?ixlib=rb-4.0.3&auto=format&fit=crop&w=1280&q=80" alt="Studio Navalha" class="w-full h-64 object-cover"><div class="p-6"><h3 class="text-xl font-bold text-slate-100 mb-2">Studio Navalha</h3><p class="text-slate-400">Layout one-page moderno e eficiente.</p></div></div>
+                <div class="portfolio-card rounded-xl bg-slate-800 hidden" data-title="Reino da Barba" data-img-src="https://images.unsplash.com/photo-1532710093739-947053e18581?ixlib=rb-4.0.3&auto=format&fit=crop&w=1280&q=80" data-description="Projeto com foco em conteúdo e comunidade. Além do agendamento, o site conta com um blog com dicas de cuidados para barba e cabelo, criando autoridade e engajamento com os clientes." data-features="Blog e Marketing de Conteúdo,SEO Avançado,Área de Membros" data-link="#"><img src="https://images.unsplash.com/photo-1532710093739-947053e18581?ixlib=rb-4.0.3&auto=format&fit=crop&w=1280&q=80" alt="Reino da Barba" class="w-full h-64 object-cover"><div class="p-6"><h3 class="text-xl font-bold text-slate-100 mb-2">Reino da Barba</h3><p class="text-slate-400">Site com blog focado em engajamento.</p></div></div>
+                <div class="portfolio-card rounded-xl bg-slate-800 hidden" data-title="The Gentleman's Cut" data-img-src="https://images.unsplash.com/photo-1567894340345-318a4e277711?ixlib=rb-4.0.3&auto=format&fit=crop&w=1280&q=80" data-description="Uma experiência de luxo online. Este site usa um design sóbrio e tipografia elegante para atrair um público que busca um serviço de barbearia de alto padrão. O sistema de agendamento permite escolher o barbeiro de preferência." data-features="Agendamento por Profissional,Design Elegante,Venda de Vouchers Online" data-link="#"><img src="https://images.unsplash.com/photo-1567894340345-318a4e277711?ixlib=rb-4.0.3&auto=format&fit=crop&w=1280&q=80" alt="The Gentleman's Cut" class="w-full h-64 object-cover"><div class="p-6"><h3 class="text-xl font-bold text-slate-100 mb-2">The Gentleman's Cut</h3><p class="text-slate-400">Experiência de luxo e agendamento por profissional.</p></div></div>
+                <div class="portfolio-card rounded-xl bg-slate-800 hidden" data-title="Cabelo & Bigode" data-img-src="https://images.unsplash.com/photo-1605497788018-b2612d3bce4a?ixlib=rb-4.0.3&auto=format&fit=crop&w=1280&q=80" data-description="Um site vibrante e jovem, com forte integração com as redes sociais. O feed do Instagram é exibido em tempo real, mantendo o site sempre atualizado com os últimos trabalhos e novidades da barbearia." data-features="Integração com Redes Sociais,Design Jovem e Vibrante,Promoções em Destaque" data-link="#"><img src="https://images.unsplash.com/photo-1605497788018-b2612d3bce4a?ixlib=rb-4.0.3&auto=format&fit=crop&w=1280&q=80" alt="Cabelo & Bigode" class="w-full h-64 object-cover"><div class="p-6"><h3 class="text-xl font-bold text-slate-100 mb-2">Cabelo & Bigode</h3><p class="text-slate-400">Integração com Instagram e design jovem.</p></div></div>
+            </div>
+
+            <div id="show-more-container" class="text-center mt-12 animate-on-scroll">
+                <button id="show-more-btn" class="btn-press bg-transparent border-2 border-brandBrown text-brandBrown font-bold py-3 px-8 rounded-full transition-all duration-300 transform hover:bg-brandBrown hover:text-white hover:scale-105">
+                    Mostrar Mais Projetos
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <section class="py-24 bg-slate-800/50">
+        <div class="container mx-auto px-4 text-center animate-on-scroll"><h2 class="text-4xl md:text-5xl font-heading mb-6">Gostou do que viu? <br>Vamos criar o <span class="animated-gradient-text">seu site</span>.</h2><p class="text-xl text-slate-300 max-w-2xl mx-auto mb-8">Sua barbearia pode ser o próximo caso de sucesso. Entre em contato e vamos começar.</p><button class="open-builder-modal-button btn-press inline-block bg-brandBrown hover:bg-brandBrown-dark text-white font-bold py-4 px-10 rounded-full text-lg transition-all duration-300 transform hover:scale-105 hover:shadow-2xl hover:shadow-brandBrown/20">Quero um Orçamento</button></div>
+    </section>
+
+    <footer class="bg-gray-900 text-white py-12 border-t border-slate-800">
+        <div class="container mx-auto px-4 text-center"><div class="flex items-center justify-center mb-4"><i class="fas fa-cut text-2xl text-brandBrown mr-2"></i><span class="text-xl font-heading">Barber<span class="animated-gradient-text">Web</span></span></div><p class="text-slate-400">Tecnologia e design de ponta para barbearias de respeito.</p><p class="mt-8 text-slate-500 text-sm">© 2025 BarberWeb. Todos os direitos reservados.</p></div>
+    </footer>
+
+    <!-- MODAL DE DETALHES DO PORTFÓLIO -->
+    <div id="details-modal" class="fixed inset-0 z-[60] flex items-center justify-center p-4 hidden">
+        <div id="details-overlay" class="fixed inset-0 bg-black/80 backdrop-blur-sm opacity-0"></div>
+        <div id="details-container" class="modal-container bg-slate-800 w-full max-w-4xl mx-auto rounded-xl shadow-2xl shadow-brandBrown/10 z-10 border border-slate-700 opacity-0 transform scale-95 overflow-hidden">
+            <div class="p-6 md:p-0 md:grid md:grid-cols-2 gap-6">
+                <div class="w-full h-64 md:h-full rounded-lg overflow-hidden"><img id="modal-img" src="" alt="Detalhe do Projeto" class="w-full h-full object-cover"></div>
+                <div class="py-6 pr-6"><div class="flex justify-between items-start mb-4"><h3 id="modal-title" class="text-3xl font-heading animated-gradient-text"></h3><button id="details-close-btn" class="text-slate-400 hover:text-white transition-colors text-3xl leading-none">&times;</button></div><p id="modal-description" class="text-slate-400 mb-6"></p><h4 class="font-bold text-slate-200 mb-3">Recursos Implementados:</h4><ul id="modal-features-list" class="space-y-2 mb-8"></ul><a id="modal-link" href="#" target="_blank" class="btn-press inline-block w-full text-center bg-brandBrown hover:bg-brandBrown-dark text-white font-bold py-3 px-8 rounded-full transition-all duration-300 transform hover:scale-105">Visitar Site (Demo)</a></div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- MODAL BUILDER DE ORÇAMENTO -->
+    <div id="builder-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 hidden">
+        <div class="builder-overlay fixed inset-0 bg-black/80 backdrop-blur-sm opacity-0"></div>
+        <div class="builder-container modal-container bg-slate-800 w-full max-w-4xl mx-auto rounded-xl shadow-2xl shadow-brandBrown/10 z-10 border border-slate-700 opacity-0 transform scale-95 overflow-hidden">
+            <div class="modal-steps-wrapper flex">
+                <!-- ETAPA 1: Funcionalidades -->
+                <div id="step-features" class="modal-step w-full flex-shrink-0 p-6 md:p-8">
+                    <div class="flex justify-between items-center mb-6"><h3 class="text-2xl font-heading text-slate-100">Monte o <span class="animated-gradient-text">seu Site</span> (1/X)</h3><button class="builder-close-button text-slate-400 hover:text-white transition-colors text-2xl">×</button></div>
+                    <p class="text-slate-400 mb-8 text-center">Comece selecionando as funcionalidades que você deseja.</p>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-center">
+                        <div class="option-card p-4 bg-slate-900/50 border-2 border-slate-700 rounded-lg relative" data-feature="Agendamento"><div class="badge-pulse absolute top-0 right-0 -mt-2 -mr-2 bg-brandBrown text-white text-xs font-bold px-2 py-1 rounded-full shadow-lg">Mais Recomendado</div><div class="relative w-full"><div class="aspect-[9/16] max-w-[120px] mx-auto bg-slate-900 rounded-xl p-1 shadow-inner border border-slate-600"><div class="w-full h-full bg-slate-700/50 rounded-md p-1.5 flex flex-col space-y-1"><div class="w-full h-3 bg-slate-600 rounded-full"></div><div class="w-2/3 h-3 bg-slate-600 rounded-full mb-1"></div><div class="grid grid-cols-4 gap-1 flex-grow"><div class="bg-slate-600/50 rounded-sm"></div><div class="bg-slate-600/50 rounded-sm"></div><div class="bg-slate-600/50 rounded-sm"></div><div class="bg-slate-600/50 rounded-sm"></div><div class="bg-slate-600/50 rounded-sm"></div><div class="bg-brandBrown/50 rounded-sm border border-brandBrown"></div><div class="bg-slate-600/50 rounded-sm"></div><div class="bg-slate-600/50 rounded-sm"></div><div class="bg-slate-600/50 rounded-sm"></div><div class="bg-slate-600/50 rounded-sm"></div><div class="bg-slate-600/50 rounded-sm"></div><div class="bg-slate-600/50 rounded-sm"></div></div></div></div><div class="check-icon absolute top-2 right-2 opacity-0 transform scale-0 text-green-400 text-2xl"><i class="fas fa-check-circle"></i></div></div><h4 class="font-bold text-slate-100 mt-3">Agendamento</h4></div>
+                        <div class="option-card p-4 bg-slate-900/50 border-2 border-slate-700 rounded-lg" data-feature="Portfólio"><div class="relative w-full"><div class="aspect-[9/16] max-w-[120px] mx-auto bg-slate-900 rounded-xl p-1 shadow-inner border border-slate-600"><div class="w-full h-full bg-slate-700/50 rounded-md p-1.5 flex flex-col space-y-2"><div class="grid grid-cols-2 gap-2 flex-grow"><div class="bg-slate-600 rounded"></div><div class="bg-slate-600 rounded"></div><div class="bg-slate-600 rounded"></div><div class="bg-slate-600 rounded"></div><div class="bg-slate-600 rounded"></div><div class="bg-slate-600 rounded"></div></div><div class="w-full h-4 bg-slate-600 rounded-full"></div></div></div><div class="check-icon absolute top-2 right-2 opacity-0 transform scale-0 text-green-400 text-2xl"><i class="fas fa-check-circle"></i></div></div><h4 class="font-bold text-slate-100 mt-3">Portfólio</h4></div>
+                        <div class="option-card p-4 bg-slate-900/50 border-2 border-slate-700 rounded-lg" data-feature="Página de Apresentação"><div class="relative w-full"><div class="aspect-[9/16] max-w-[120px] mx-auto bg-slate-900 rounded-xl p-1 shadow-inner border border-slate-600"><div class="w-full h-full bg-slate-700/50 rounded-md p-2 flex flex-col items-center space-y-2"><div class="w-full h-1/3 bg-slate-600 rounded"></div><div class="w-8 h-8 bg-slate-600 rounded-full"></div><div class="w-4/5 h-3 bg-slate-600 rounded-full"></div><div class="w-full h-3 bg-slate-600 rounded-full"></div><div class="w-2/3 h-3 bg-slate-600 rounded-full"></div><div class="flex-grow"></div><div class="w-full h-6 bg-slate-600 rounded-md"></div></div></div><div class="check-icon absolute top-2 right-2 opacity-0 transform scale-0 text-green-400 text-2xl"><i class="fas fa-check-circle"></i></div></div><h4 class="font-bold text-slate-100 mt-3">Página de Apresentação</h4></div>
+                    </div>
+                    <div class="mt-8 text-right"><button class="next-step-button btn-press bg-brandBrown text-white font-bold py-2 px-6 rounded-full transition-all opacity-50 cursor-not-allowed" disabled>Avançar <i class="fas fa-arrow-right ml-2"></i></button></div>
+                </div>
+                <!-- ETAPA 2: Template de Agendamento -->
+                <div id="step-Agendamento" class="modal-step w-full flex-shrink-0 p-6 md:p-8">
+                    <div class="flex justify-between items-center mb-6"><h3 class="text-2xl font-heading text-slate-100">Template de <span class="animated-gradient-text">Agendamento</span> (X/X)</h3><button class="builder-close-button text-slate-400 hover:text-white transition-colors text-2xl">×</button></div><p class="text-slate-400 mb-8 text-center">Escolha o visual da sua página de agendamento.</p>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-center">
+                        <div class="template-card p-4 bg-slate-900/50 border-2 border-slate-700 rounded-lg" data-template="Agendamento-Moderno"><div class="relative w-full"><div class="aspect-[9/16] max-w-[120px] mx-auto bg-black rounded-xl p-1 shadow-inner border border-slate-600"><div class="w-full h-full bg-slate-800 rounded-md p-1.5 flex flex-col"><div class="w-full h-10 bg-slate-700 rounded mb-2"></div><div class="w-full h-4 bg-slate-700 rounded-full mb-1"></div><div class="w-3/4 h-4 bg-slate-700 rounded-full mb-2"></div><div class="flex-grow grid grid-cols-3 gap-1.5"><div class="bg-slate-700/50 rounded-md"></div><div class="bg-brandBrown/50 rounded-md"></div><div class="bg-slate-700/50 rounded-md"></div><div class="bg-slate-700/50 rounded-md"></div><div class="bg-slate-700/50 rounded-md"></div><div class="bg-slate-700/50 rounded-md"></div></div></div></div><div class="check-icon absolute top-2 right-2 opacity-0 transform scale-0 text-green-400 text-2xl"><i class="fas fa-check-circle"></i></div></div><h4 class="font-bold text-slate-100 mt-3">Moderno</h4></div>
+                        <div class="template-card p-4 bg-slate-900/50 border-2 border-slate-700 rounded-lg" data-template="Agendamento-Classico"><div class="relative w-full"><div class="aspect-[9/16] max-w-[120px] mx-auto bg-gray-300 rounded-xl p-1 shadow-inner border border-gray-400"><div class="w-full h-full bg-white rounded-md p-1.5 flex flex-col space-y-1"><div class="w-full h-3 bg-gray-300 rounded-full"></div><div class="w-2/3 h-3 bg-gray-300 rounded-full mb-1"></div><div class="flex-grow bg-gray-200 rounded-md"></div><div class="w-full h-6 bg-brandBrown rounded-md"></div></div></div><div class="check-icon absolute top-2 right-2 opacity-0 transform scale-0 text-green-400 text-2xl"><i class="fas fa-check-circle"></i></div></div><h4 class="font-bold text-slate-100 mt-3">Clássico</h4></div>
+                        <div class="template-card p-4 bg-slate-900/50 border-2 border-slate-700 rounded-lg" data-template="Agendamento-Compacto"><div class="relative w-full"><div class="aspect-[9/16] max-w-[120px] mx-auto bg-slate-900 rounded-xl p-1 shadow-inner border border-slate-600"><div class="w-full h-full bg-slate-700 rounded-md p-1.5 flex flex-col space-y-1.5"><div class="w-full h-8 bg-slate-600 rounded"></div><div class="w-full h-8 bg-slate-600 rounded"></div><div class="w-full h-8 bg-slate-600 rounded"></div><div class="flex-grow"></div><div class="w-full h-6 bg-brandBrown rounded-md"></div></div></div><div class="check-icon absolute top-2 right-2 opacity-0 transform scale-0 text-green-400 text-2xl"><i class="fas fa-check-circle"></i></div></div><h4 class="font-bold text-slate-100 mt-3">Compacto</h4></div>
+                    </div>
+                    <div class="mt-8 flex justify-between items-center"><button class="prev-step-button btn-press text-slate-400 hover:text-white transition"><i class="fas fa-arrow-left mr-2"></i> Voltar</button><button class="next-step-button btn-press bg-brandBrown text-white font-bold py-2 px-6 rounded-full transition-all opacity-50 cursor-not-allowed" disabled>Avançar <i class="fas fa-arrow-right ml-2"></i></button></div>
+                </div>
+                <!-- ETAPA 3: Template de Portfólio -->
+                <div id="step-Portfólio" class="modal-step w-full flex-shrink-0 p-6 md:p-8">
+                    <div class="flex justify-between items-center mb-6"><h3 class="text-2xl font-heading text-slate-100">Template de <span class="animated-gradient-text">Portfólio</span> (X/X)</h3><button class="builder-close-button text-slate-400 hover:text-white transition-colors text-2xl">×</button></div><p class="text-slate-400 mb-8 text-center">Escolha como sua galeria de trabalhos será exibida.</p>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-center">
+                        <div class="template-card p-4 bg-slate-900/50 border-2 border-slate-700 rounded-lg" data-template="Portfolio-Grid"><div class="relative w-full"><div class="aspect-[9/16] max-w-[120px] mx-auto bg-slate-900 rounded-xl p-1 shadow-inner border border-slate-600"><div class="w-full h-full bg-slate-700/50 rounded-md p-1.5 grid grid-cols-2 gap-1.5"><div class="bg-slate-600 rounded-md"></div><div class="bg-slate-600 rounded-md"></div><div class="bg-slate-600 rounded-md"></div><div class="bg-slate-600 rounded-md"></div><div class="bg-slate-600 rounded-md"></div><div class="bg-slate-600 rounded-md"></div></div></div><div class="check-icon absolute top-2 right-2 opacity-0 transform scale-0 text-green-400 text-2xl"><i class="fas fa-check-circle"></i></div></div><h4 class="font-bold text-slate-100 mt-3">Grid</h4></div>
+                        <div class="template-card p-4 bg-slate-900/50 border-2 border-slate-700 rounded-lg" data-template="Portfolio-Destaque"><div class="relative w-full"><div class="aspect-[9/16] max-w-[120px] mx-auto bg-slate-900 rounded-xl p-1 shadow-inner border border-slate-600"><div class="w-full h-full bg-slate-700/50 rounded-md p-1.5 flex flex-col gap-1.5"><div class="flex-grow bg-slate-600 rounded-md"></div><div class="grid grid-cols-3 gap-1.5 h-1/4"><div class="bg-slate-600/50 rounded-md"></div><div class="bg-slate-600/50 rounded-md"></div><div class="bg-slate-600/50 rounded-md"></div></div></div></div><div class="check-icon absolute top-2 right-2 opacity-0 transform scale-0 text-green-400 text-2xl"><i class="fas fa-check-circle"></i></div></div><h4 class="font-bold text-slate-100 mt-3">Destaque</h4></div>
+                        <div class="template-card p-4 bg-slate-900/50 border-2 border-slate-700 rounded-lg" data-template="Portfolio-Minimal"><div class="relative w-full"><div class="aspect-[9/16] max-w-[120px] mx-auto bg-slate-900 rounded-xl p-1 shadow-inner border border-slate-600"><div class="w-full h-full bg-slate-700/50 rounded-md p-1.5 flex flex-col gap-1.5"><div class="w-full h-10 bg-slate-600 rounded-md"></div><div class="w-full h-10 bg-slate-600 rounded-md"></div><div class="flex-grow w-full h-10 bg-slate-600 rounded-md"></div></div></div><div class="check-icon absolute top-2 right-2 opacity-0 transform scale-0 text-green-400 text-2xl"><i class="fas fa-check-circle"></i></div></div><h4 class="font-bold text-slate-100 mt-3">Minimalista</h4></div>
+                    </div>
+                    <div class="mt-8 flex justify-between items-center"><button class="prev-step-button btn-press text-slate-400 hover:text-white transition"><i class="fas fa-arrow-left mr-2"></i> Voltar</button><button class="next-step-button btn-press bg-brandBrown text-white font-bold py-2 px-6 rounded-full transition-all opacity-50 cursor-not-allowed" disabled>Avançar <i class="fas fa-arrow-right ml-2"></i></button></div>
+                </div>
+                <!-- ETAPA 4: Template de Página de Apresentação -->
+                <div id="step-Página-de-Apresentação" class="modal-step w-full flex-shrink-0 p-6 md:p-8">
+                     <div class="flex justify-between items-center mb-6"><h3 class="text-2xl font-heading text-slate-100">Template de <span class="animated-gradient-text">Apresentação</span> (X/X)</h3><button class="builder-close-button text-slate-400 hover:text-white transition-colors text-2xl">×</button></div><p class="text-slate-400 mb-8 text-center">Defina o estilo da sua página inicial.</p>
+                     <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-center">
+                        <div class="template-card p-4 bg-slate-900/50 border-2 border-slate-700 rounded-lg" data-template="LP-Impacto"><div class="relative w-full"><div class="aspect-[9/16] max-w-[120px] mx-auto bg-slate-900 rounded-xl p-1 shadow-inner border border-slate-600"><div class="w-full h-full bg-slate-700/50 rounded-md p-1.5 flex flex-col"><div class="h-1/2 w-full bg-slate-600 rounded-md mb-1.5"></div><div class="w-3/4 h-3 bg-slate-600 rounded-full"></div><div class="w-full h-3 bg-slate-600 rounded-full mt-1"></div><div class="flex-grow"></div><div class="w-full h-5 bg-brandBrown rounded-md"></div></div></div><div class="check-icon absolute top-2 right-2 opacity-0 transform scale-0 text-green-400 text-2xl"><i class="fas fa-check-circle"></i></div></div><h4 class="font-bold text-slate-100 mt-3">Impacto</h4></div>
+                        <div class="template-card p-4 bg-slate-900/50 border-2 border-slate-700 rounded-lg" data-template="LP-Central"><div class="relative w-full"><div class="aspect-[9/16] max-w-[120px] mx-auto bg-slate-900 rounded-xl p-1 shadow-inner border border-slate-600"><div class="w-full h-full bg-slate-700/50 rounded-md p-1.5 flex flex-col items-center"><div class="w-12 h-12 bg-slate-600 rounded-full mt-2 mb-1.5"></div><div class="w-4/5 h-3 bg-slate-600 rounded-full"></div><div class="w-full h-3 bg-slate-600 rounded-full mt-1"></div><div class="flex-grow"></div><div class="w-full h-5 bg-brandBrown rounded-md"></div></div></div><div class="check-icon absolute top-2 right-2 opacity-0 transform scale-0 text-green-400 text-2xl"><i class="fas fa-check-circle"></i></div></div><h4 class="font-bold text-slate-100 mt-3">Central</h4></div>
+                        <div class="template-card p-4 bg-slate-900/50 border-2 border-slate-700 rounded-lg" data-template="LP-Servicos"><div class="relative w-full"><div class="aspect-[9/16] max-w-[120px] mx-auto bg-slate-900 rounded-xl p-1 shadow-inner border border-slate-600"><div class="w-full h-full bg-slate-700/50 rounded-md p-1.5 flex flex-col gap-1.5"><div class="w-full h-3 bg-slate-600 rounded-full"></div><div class="w-3/4 h-3 bg-slate-600 rounded-full"></div><div class="mt-1 flex-grow grid grid-cols-2 gap-1.5"><div class="bg-slate-600/50 rounded-md"></div><div class="bg-slate-600/50 rounded-md"></div><div class="bg-slate-600/50 rounded-md"></div><div class="bg-slate-600/50 rounded-md"></div></div></div></div><div class="check-icon absolute top-2 right-2 opacity-0 transform scale-0 text-green-400 text-2xl"><i class="fas fa-check-circle"></i></div></div><h4 class="font-bold text-slate-100 mt-3">Serviços</h4></div>
+                    </div>
+                    <div class="mt-8 flex justify-between items-center"><button class="prev-step-button btn-press text-slate-400 hover:text-white transition"><i class="fas fa-arrow-left mr-2"></i> Voltar</button><button class="next-step-button btn-press bg-brandBrown text-white font-bold py-2 px-6 rounded-full transition-all opacity-50 cursor-not-allowed" disabled>Avançar <i class="fas fa-arrow-right ml-2"></i></button></div>
+                </div>
+                <!-- ETAPA 5: Planos e Preços -->
+                <div id="step-pricing" class="modal-step w-full flex-shrink-0 p-6 md:p-8">
+                    <div class="flex justify-between items-center mb-6"><h3 class="text-2xl font-heading text-slate-100">Planos e <span class="animated-gradient-text">Preços</span> (X/X)</h3><button class="builder-close-button text-slate-400 hover:text-white transition-colors text-2xl">×</button></div>
+                    <p class="text-slate-400 mb-8 text-center">Compare os planos ou siga com sua seleção personalizada.</p>
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div id="plano-personalizado" class="plan-card flex flex-col p-4 bg-slate-900/50 border-2 border-slate-700 rounded-lg text-left" data-plan-name="Personalizado"><h4 class="font-bold text-xl text-slate-100">Seu Plano</h4><p class="text-slate-400 text-sm mb-3">Exatamente o que você escolheu.</p><div class="price-display text-4xl font-heading text-brandBrown mb-4">R$ ...</div><ul class="feature-list-personalizado list-none space-y-2 text-sm text-slate-300 flex-grow"></ul><button class="btn-press mt-4 w-full bg-slate-700 text-white font-bold py-2 px-4 rounded-full transition hover:bg-slate-600">Sua Seleção</button></div>
+                        <div class="plan-card flex flex-col p-4 bg-slate-900/50 border-2 border-slate-700 rounded-lg text-left relative" data-plan-name="Pro" data-plan-price="999"><div class="absolute top-0 right-0 -mt-3 -mr-3 badge-pulse bg-brandBrown text-white text-xs font-bold px-3 py-1 rounded-full shadow-lg">Mais Popular</div><h4 class="font-bold text-xl text-slate-100">Pro</h4><p class="text-slate-400 text-sm mb-3">O ideal para crescer.</p><div class="text-4xl font-heading text-brandBrown mb-4">R$ 999</div><ul class="list-none space-y-2 text-sm text-slate-300 flex-grow"><li class="flex items-center"><i class="fas fa-check text-green-400 mr-2"></i> Página de Apresentação</li><li class="flex items-center"><i class="fas fa-check text-green-400 mr-2"></i> Agendamento Online</li><li class="flex items-center text-slate-500"><i class="fas fa-times mr-2"></i> Portfólio de Trabalhos</li></ul><button class="btn-press mt-4 w-full bg-brandBrown text-white font-bold py-2 px-4 rounded-full transition hover:bg-brandBrown-dark">Selecionar Plano</button></div>
+                        <div class="plan-card flex flex-col p-4 bg-slate-900/50 border-2 border-slate-700 rounded-lg text-left" data-plan-name="Completo" data-plan-price="1499"><h4 class="font-bold text-xl text-slate-100">Completo</h4><p class="text-slate-400 text-sm mb-3">Todas as ferramentas.</p><div class="text-4xl font-heading text-brandBrown mb-4">R$ 1499</div><ul class="list-none space-y-2 text-sm text-slate-300 flex-grow"><li class="flex items-center"><i class="fas fa-check text-green-400 mr-2"></i> Página de Apresentação</li><li class="flex items-center"><i class="fas fa-check text-green-400 mr-2"></i> Agendamento Online</li><li class="flex items-center"><i class="fas fa-check text-green-400 mr-2"></i> Portfólio de Trabalhos</li></ul><button class="btn-press mt-4 w-full bg-slate-700 text-white font-bold py-2 px-4 rounded-full transition hover:bg-slate-600">Selecionar Plano</button></div>
+                        <div class="plan-card flex flex-col p-4 bg-slate-900/50 border-2 border-slate-700 rounded-lg text-left" data-plan-name="Essencial" data-plan-price="599"><h4 class="font-bold text-xl text-slate-100">Essencial</h4><p class="text-slate-400 text-sm mb-3">Para marcar presença.</p><div class="text-4xl font-heading text-brandBrown mb-4">R$ 599</div><ul class="list-none space-y-2 text-sm text-slate-300 flex-grow"><li class="flex items-center"><i class="fas fa-check text-green-400 mr-2"></i> Página de Apresentação</li><li class="flex items-center text-slate-500"><i class="fas fa-times mr-2"></i> Agendamento Online</li><li class="flex items-center text-slate-500"><i class="fas fa-times mr-2"></i> Portfólio de Trabalhos</li></ul><button class="btn-press mt-4 w-full bg-slate-700 text-white font-bold py-2 px-4 rounded-full transition hover:bg-slate-600">Selecionar Plano</button></div>
+                    </div>
+                    <div class="mt-8 flex justify-between items-center"><button class="prev-step-button btn-press text-slate-400 hover:text-white transition"><i class="fas fa-arrow-left mr-2"></i> Voltar</button><button class="next-step-button btn-press bg-brandBrown text-white font-bold py-2 px-6 rounded-full transition-all opacity-50 cursor-not-allowed" disabled>Avançar <i class="fas fa-arrow-right ml-2"></i></button></div>
+                </div>
+                <!-- ETAPA FINAL: Resumo e Formulário -->
+                <div id="step-final" class="modal-step w-full flex-shrink-0 p-6 md:p-8">
+                    <div class="flex justify-between items-center mb-6"><h3 class="text-2xl font-heading text-slate-100">Finalize o <span class="animated-gradient-text">Orçamento</span></h3><button class="builder-close-button text-slate-400 hover:text-white transition-colors text-2xl">×</button></div>
+                    <div class="mb-6 bg-slate-900/50 p-4 rounded-lg border border-slate-700"><p class="font-bold text-slate-300 mb-2">Resumo do seu pedido:</p><ul id="summary-list" class="list-none space-y-3"></ul></div>
+                    <form id="builder-form">
+                        <div class="space-y-4">
+                            <div><label for="builder-name" class="block text-sm font-medium text-slate-300 mb-1">Seu nome</label><input type="text" id="builder-name" class="w-full bg-slate-700 border border-slate-600 rounded-md py-2 px-3 text-slate-100 focus:outline-none focus:ring-2 focus:ring-brandBrown transition" required></div>
+                            <div><label for="builder-contact" class="block text-sm font-medium text-slate-300 mb-1">Email ou WhatsApp</label><input type="text" id="builder-contact" class="w-full bg-slate-700 border border-slate-600 rounded-md py-2 px-3 text-slate-100 focus:outline-none focus:ring-2 focus:ring-brandBrown transition" required></div>
+                        </div>
+                        <input type="hidden" id="selected-features-input" name="features">
+                        <div class="mt-8 flex justify-between items-center"><button type="button" class="prev-step-button btn-press text-slate-400 hover:text-white transition"><i class="fas fa-arrow-left mr-2"></i> Voltar</button><button type="submit" class="next-step-button btn-press bg-brandBrown hover:bg-brandBrown-dark text-white font-bold py-2 px-6 rounded-full transition-all duration-300">Enviar Pedido</button></div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', () => {
+        // --- Animação de Scroll ---
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('is-visible');
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.1 });
+        const observeElements = () => document.querySelectorAll('.animate-on-scroll').forEach(el => observer.observe(el));
+        observeElements();
+
+        // --- Lógica do Header ---
+        const headerContainer = document.getElementById('header-container');
+        window.onscroll = () => {
+            headerContainer.classList.toggle('py-2', window.scrollY > 50);
+            headerContainer.classList.toggle('py-4', window.scrollY <= 50);
+        };
+
+        // --- LÓGICA DO PORTFÓLIO E MODAL DE DETALHES ---
+        const portfolioGrid = document.getElementById('portfolio-grid');
+        const showMoreBtn = document.getElementById('show-more-btn');
+        const showMoreContainer = document.getElementById('show-more-container');
+        const detailsModal = document.getElementById('details-modal');
+
+        if (showMoreBtn) {
+            showMoreBtn.addEventListener('click', () => {
+                const hiddenProjects = portfolioGrid.querySelectorAll('.portfolio-card.hidden');
+                hiddenProjects.forEach((card, index) => {
+                    setTimeout(() => {
+                        card.classList.remove('hidden');
+                        card.classList.add('animate-on-scroll');
+                        observer.observe(card);
+                    }, index * 100);
+                });
+                showMoreContainer.style.display = 'none';
+            });
+        }
+        
+        if (detailsModal) {
+            const detailsOverlay = document.getElementById('details-overlay');
+            const detailsContainer = document.getElementById('details-container');
+            const detailsCloseBtn = document.getElementById('details-close-btn');
+
+            const openDetailsModal = () => {
+                detailsModal.classList.remove('hidden');
+                void detailsModal.offsetWidth;
+                detailsOverlay.classList.add('opacity-100');
+                detailsContainer.classList.add('opacity-100', 'scale-100');
+                detailsContainer.classList.remove('scale-95');
+            };
+
+            const closeDetailsModal = () => {
+                detailsOverlay.classList.remove('opacity-100');
+                detailsContainer.classList.remove('opacity-100', 'scale-100');
+                detailsContainer.classList.add('scale-95');
+                setTimeout(() => detailsModal.classList.add('hidden'), 300);
+            };
+
+            portfolioGrid.addEventListener('click', (e) => {
+                const card = e.target.closest('.portfolio-card');
+                if (card) {
+                    document.getElementById('modal-img').src = card.dataset.imgSrc;
+                    document.getElementById('modal-title').textContent = card.dataset.title;
+                    document.getElementById('modal-description').textContent = card.dataset.description;
+                    document.getElementById('modal-link').href = card.dataset.link;
+                    
+                    const featuresList = document.getElementById('modal-features-list');
+                    featuresList.innerHTML = '';
+                    const features = card.dataset.features.split(',');
+                    features.forEach(feature => {
+                        featuresList.insertAdjacentHTML('beforeend', `<li class="flex items-center text-slate-300"><i class="fas fa-check-circle text-brandBrown mr-3"></i> ${feature}</li>`);
+                    });
+                    openDetailsModal();
+                }
+            });
+
+            detailsCloseBtn.addEventListener('click', closeDetailsModal);
+            detailsOverlay.addEventListener('click', closeDetailsModal);
+        }
+
+        // --- LÓGICA DO MODAL BUILDER DE ORÇAMENTO ---
+        const builderModal = document.getElementById('builder-modal');
+        if (builderModal) {
+            const builderOverlay = builderModal.querySelector('.builder-overlay');
+            const builderContainer = builderModal.querySelector('.builder-container');
+            const stepsWrapper = builderModal.querySelector('.modal-steps-wrapper');
+            const openBuilderModalButtons = document.querySelectorAll('.open-builder-modal-button');
+            const closeBuilderModalButtons = builderModal.querySelectorAll('.builder-close-button');
+            
+            const summaryList = builderModal.querySelector('#summary-list');
+            const builderForm = builderModal.querySelector('#builder-form');
+            const hiddenFeaturesInput = builderModal.querySelector('#selected-features-input');
+            
+            const featurePrices = { 'Agendamento': 600, 'Portfólio': 450, 'Página de Apresentação': 599 };
+            
+            const stepElements = Array.from(builderModal.querySelectorAll('.modal-step'));
+            const stepIndexMap = stepElements.reduce((acc, el, index) => {
+                acc[el.id] = index;
+                return acc;
+            }, {});
+
+            let stepQueue = [];
+            let currentStepIndexInQueue = 0;
+            let selections = {};
+
+            const openBuilderModal = () => {
+                builderModal.classList.remove('hidden');
+                void builderModal.offsetWidth;
+                builderOverlay.classList.add('opacity-100');
+                builderContainer.classList.add('opacity-100', 'scale-100');
+                builderContainer.classList.remove('scale-95');
+                resetBuilderModal();
+            };
+
+            const closeBuilderModal = () => {
+                builderOverlay.classList.remove('opacity-100');
+                builderContainer.classList.remove('opacity-100', 'scale-100');
+                builderContainer.classList.add('scale-95');
+                setTimeout(() => builderModal.classList.add('hidden'), 300);
+            };
+
+            const resetBuilderModal = () => {
+                selections = { features: [], templates: {}, planName: null, planPrice: 0 };
+                stepQueue = ['step-features'];
+                currentStepIndexInQueue = 0;
+                navigateToStep(0);
+                builderModal.querySelectorAll('.option-card, .template-card, .plan-card').forEach(c => c.classList.remove('selected'));
+                builderModal.querySelectorAll('.next-step-button').forEach(btn => {
+                    btn.setAttribute('disabled', 'true');
+                    btn.classList.add('opacity-50', 'cursor-not-allowed');
+                });
+                const firstNextButton = builderModal.querySelector('#step-features .next-step-button');
+                firstNextButton.setAttribute('disabled', 'true');
+                firstNextButton.classList.add('opacity-50', 'cursor-not-allowed');
+            };
+
+            const navigateToStep = (queueIndex) => {
+                currentStepIndexInQueue = queueIndex;
+                const stepId = stepQueue[queueIndex];
+                const htmlIndex = stepIndexMap[stepId];
+                stepsWrapper.style.transform = `translateX(${-100 * htmlIndex}%)`;
+            };
+
+            const updateStepTitles = () => {
+                const totalSteps = stepQueue.length;
+                stepQueue.forEach((stepId, index) => {
+                    const stepElement = document.getElementById(stepId);
+                    if (stepElement) {
+                        const titleElement = stepElement.querySelector('h3');
+                        if (titleElement) {
+                            titleElement.innerHTML = titleElement.innerHTML.replace(/\(.\/.\)/, `(${index + 1}/${totalSteps})`);
+                        }
+                    }
+                });
+            };
+
+            openBuilderModalButtons.forEach(button => button.addEventListener('click', openBuilderModal));
+            closeBuilderModalButtons.forEach(button => button.addEventListener('click', closeBuilderModal));
+            builderOverlay.addEventListener('click', closeBuilderModal);
+
+            // Selections
+            builderModal.querySelectorAll('.option-card, .template-card, .plan-card').forEach(card => {
+                card.addEventListener('click', () => {
+                    const parentStep = card.closest('.modal-step');
+                    if (card.classList.contains('option-card')) {
+                        card.classList.toggle('selected');
+                    } else {
+                        parentStep.querySelectorAll('.template-card, .plan-card').forEach(other => other.classList.remove('selected'));
+                        card.classList.add('selected');
+                    }
+
+                    const hasSelection = card.classList.contains('option-card') ? parentStep.querySelector('.option-card.selected') : true;
+                    const nextButton = parentStep.querySelector('.next-step-button');
+                    
+                    if (hasSelection) {
+                        nextButton.removeAttribute('disabled');
+                        nextButton.classList.remove('opacity-50', 'cursor-not-allowed');
+                    } else {
+                        nextButton.setAttribute('disabled', 'true');
+                        nextButton.classList.add('opacity-50', 'cursor-not-allowed');
+                    }
+                });
+            });
+
+            // Navigation
+            builderModal.querySelectorAll('.next-step-button').forEach(button => {
+                button.addEventListener('click', (e) => {
+                    if (e.target.hasAttribute('disabled')) return;
+
+                    const currentStepId = stepQueue[currentStepIndexInQueue];
+                    
+                    if (currentStepId === 'step-features') {
+                        selections.features = Array.from(builderModal.querySelectorAll('#step-features .option-card.selected')).map(c => c.dataset.feature);
+                        stepQueue = ['step-features'];
+                        selections.features.forEach(feature => stepQueue.push(`step-${feature.replace(/\s+/g, '-')}`));
+                        stepQueue.push('step-pricing', 'step-final');
+                        updateStepTitles();
+                    } else if (currentStepId === 'step-pricing') {
+                        const selectedCard = builderModal.querySelector('#step-pricing .plan-card.selected');
+                        selections.planName = selectedCard.dataset.planName;
+                        selections.planPrice = selectedCard.dataset.planPrice;
+                    } else if (currentStepId !== 'step-final') {
+                        const featureName = currentStepId.replace('step-','').replace(/-/g, ' ');
+                        const selectedCard = builderModal.querySelector(`#${currentStepId} .template-card.selected`);
+                        selections.templates[featureName] = selectedCard ? selectedCard.dataset.template : 'Padrão';
+                    }
+
+                    if (currentStepIndexInQueue < stepQueue.length - 1) {
+                        const nextStepId = stepQueue[currentStepIndexInQueue + 1];
+                        if (nextStepId === 'step-pricing') updatePricingStep();
+                        if (nextStepId === 'step-final') updateSummary();
+                        navigateToStep(currentStepIndexInQueue + 1);
+                    }
+                });
+            });
+
+            builderModal.querySelectorAll('.prev-step-button').forEach(button => {
+                button.addEventListener('click', () => {
+                    if (currentStepIndexInQueue > 0) navigateToStep(currentStepIndexInQueue - 1);
+                });
+            });
+            
+            const updatePricingStep = () => {
+                const customPlanCard = builderModal.querySelector('#plano-personalizado');
+                const priceDisplay = customPlanCard.querySelector('.price-display');
+                const featureList = customPlanCard.querySelector('.feature-list-personalizado');
+                let customPrice = 0;
+                featureList.innerHTML = '';
+                selections.features.forEach(feature => {
+                    customPrice += featurePrices[feature] || 0;
+                    featureList.insertAdjacentHTML('beforeend', `<li class="flex items-center"><i class="fas fa-check text-green-400 mr-2"></i> ${feature}</li>`);
+                });
+                
+                if (selections.features.length === 2) customPrice = Math.round(customPrice * 0.9);
+                if (selections.features.length === 3) customPrice = 1499;
+
+                priceDisplay.textContent = `R$ ${customPrice}`;
+                customPlanCard.dataset.planPrice = customPrice;
+            };
+
+            const updateSummary = () => {
+                summaryList.innerHTML = '';
+                summaryList.insertAdjacentHTML('beforeend', `<li class="flex justify-between items-center"><span class="text-slate-300">Plano Escolhido:</span> <span class="font-bold text-slate-100">${selections.planName}</span></li>`);
+                summaryList.insertAdjacentHTML('beforeend', `<li class="flex justify-between items-center text-lg"><span class="text-slate-200">Preço Final:</span> <span class="font-bold text-brandBrown">R$ ${selections.planPrice}</span></li>`);
+                summaryList.insertAdjacentHTML('beforeend', `<hr class="border-slate-700 my-3">`);
+                selections.features.forEach(feature => {
+                    const template = selections.templates[feature] || 'Padrão';
+                    summaryList.insertAdjacentHTML('beforeend', `<li><div><span class="font-bold text-slate-200">${feature}</span> <span class="text-sm text-slate-400">(Template: ${template})</span></div></li>`);
+                });
+            };
+
+            builderForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const formData = new FormData(builderForm);
+                hiddenFeaturesInput.value = JSON.stringify(selections, null, 2);
+                console.log('Formulário enviado:', {
+                    nome: formData.get('builder-name'),
+                    contato: formData.get('builder-contact'),
+                    selecoes: selections
+                });
+                alert('Obrigado! Recebemos seu pedido de orçamento e entraremos em contato em breve.');
+                closeBuilderModal();
+            });
+        }
+    });
+    </script>
+</body>
+</html>
